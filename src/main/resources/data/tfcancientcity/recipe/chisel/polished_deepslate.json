@@ -1,8 +1,0 @@
-{
-  "type": "tfc:chisel",
-  "ingredient": [
-    "minecraft:deepslate"
-  ],
-  "mode": "tfc:smooth",
-  "result": "minecraft:polished_deepslate"
-}

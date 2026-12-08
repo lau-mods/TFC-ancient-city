@@ -7,9 +7,9 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 public final class ModCreativeTabs {
     public static void addToTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey().equals(TFCCreativeTabs.TFC_NATURAL_BLOCKS.tab().getKey())) {
-            event.accept(ModItems.LOOSE_DEEPSLATE);
+            event.accept(ModRocks.DEEPSLATE.looseItem());
         } else if (event.getTabKey().equals(TFCCreativeTabs.TFC_METALS_INGREDIENTS.tab().getKey())) {
-            event.accept(ModItems.DEEPSLATE_BRICK);
+            event.accept(ModRocks.DEEPSLATE.brickItem());
         }
     }
 

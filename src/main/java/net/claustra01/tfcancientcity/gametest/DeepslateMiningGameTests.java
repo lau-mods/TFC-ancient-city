@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.claustra01.tfcancientcity.TfcAncientCity;
-import net.claustra01.tfcancientcity.registry.ModItems;
+import net.claustra01.tfcancientcity.registry.ModRocks;
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.util.loot.TFCLoot;
 import net.dries007.tfc.util.tracker.WorldTracker;
@@ -54,7 +54,7 @@ public final class DeepslateMiningGameTests {
             Set<Integer> observedCounts = new java.util.HashSet<>();
             for (long seed = 1; seed <= 32; seed++) {
                 List<ItemStack> drops = drops(helper, block, false, seed);
-                require(drops.size() == 1 && drops.getFirst().is(ModItems.LOOSE_DEEPSLATE.get()),
+                require(drops.size() == 1 && drops.getFirst().is(ModRocks.DEEPSLATE.looseItem().get()),
                     block + " did not generate only Loose Deepslate for seed " + seed);
                 int count = drops.getFirst().getCount();
                 require(count >= 2 && count <= 4, block + " generated " + count + " loose rocks for seed " + seed);
@@ -75,7 +75,7 @@ public final class DeepslateMiningGameTests {
                 require(player.gameMode.destroyBlock(targetPos), "survival player could not mine " + block);
                 List<ItemEntity> entities = itemEntities(helper.getLevel(), targetPos);
                 int count = entities.stream().mapToInt(entity -> entity.getItem().getCount()).sum();
-                require(!entities.isEmpty() && entities.stream().allMatch(entity -> entity.getItem().is(ModItems.LOOSE_DEEPSLATE.get())),
+                require(!entities.isEmpty() && entities.stream().allMatch(entity -> entity.getItem().is(ModRocks.DEEPSLATE.looseItem().get())),
                     "survival mining " + block + " produced an item other than Loose Deepslate");
                 require(count >= 2 && count <= 4, "survival mining " + block + " produced " + count + " loose rocks");
                 entities.forEach(ItemEntity::discard);

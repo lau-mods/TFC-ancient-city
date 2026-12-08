@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import net.claustra01.tfcancientcity.TfcAncientCity;
 import net.claustra01.tfcancientcity.accessor.StructureTemplateIdAccessor;
-import net.claustra01.tfcancientcity.registry.ModItems;
+import net.claustra01.tfcancientcity.registry.ModRocks;
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.component.size.ItemSizeDefinition;
 import net.dries007.tfc.common.component.size.ItemSizeManager;
@@ -77,13 +77,13 @@ public final class DeepslateRecipeGameTests {
 
     @GameTest(template = "empty")
     public static void cobbleAndLooseRecipes(GameTestHelper helper) {
-        Item loose = ModItems.LOOSE_DEEPSLATE.get();
+        Item loose = ModRocks.DEEPSLATE.looseItem().get();
         CraftingInput looseSquare = CraftingInput.of(2, 2, List.of(
             new ItemStack(loose), new ItemStack(loose), new ItemStack(loose), new ItemStack(loose)
         ));
         assertCraft(helper, "cobbled_deepslate", looseSquare, Blocks.COBBLED_DEEPSLATE.asItem(), 1);
         assertOnlyResult(helper, looseSquare, Blocks.COBBLED_DEEPSLATE.asItem(), 1);
-        assertCraft(helper, "loose_deepslate", single(Blocks.COBBLED_DEEPSLATE), loose, 4);
+        assertCraft(helper, "loose_deepslate_from_cobble", single(Blocks.COBBLED_DEEPSLATE), loose, 4);
         assertCraft(helper, "loose_deepslate_from_slabs", single(Blocks.COBBLED_DEEPSLATE_SLAB), loose, 2);
         assertCraft(helper, "loose_deepslate_from_stairs", single(Blocks.COBBLED_DEEPSLATE_STAIRS), loose, 3);
         assertCraft(helper, "loose_deepslate_from_walls", single(Blocks.COBBLED_DEEPSLATE_WALL), loose, 4);
@@ -146,20 +146,20 @@ public final class DeepslateRecipeGameTests {
         Item mortar = item("tfc", "mortar");
 
         CraftingInput chiselInput = CraftingInput.of(2, 1, List.of(
-            new ItemStack(ModItems.LOOSE_DEEPSLATE.get()), new ItemStack(chisel)
+            new ItemStack(ModRocks.DEEPSLATE.looseItem().get()), new ItemStack(chisel)
         ));
-        CraftingRecipe chiselRecipe = assertCraft(helper, "deepslate_brick", chiselInput, ModItems.DEEPSLATE_BRICK.get(), 1);
+        CraftingRecipe chiselRecipe = assertCraft(helper, "deepslate_brick", chiselInput, ModRocks.DEEPSLATE.brickItem().get(), 1);
         assertDamagedRemainder(chiselRecipe, chiselInput, chisel, 1, "Chisel");
 
         CraftingInput bricksInput = CraftingInput.of(3, 3, List.of(
-            new ItemStack(ModItems.DEEPSLATE_BRICK.get()), new ItemStack(mortar), new ItemStack(ModItems.DEEPSLATE_BRICK.get()),
-            new ItemStack(mortar), new ItemStack(ModItems.DEEPSLATE_BRICK.get()), new ItemStack(mortar),
-            new ItemStack(ModItems.DEEPSLATE_BRICK.get()), new ItemStack(mortar), new ItemStack(ModItems.DEEPSLATE_BRICK.get())
+            new ItemStack(ModRocks.DEEPSLATE.brickItem().get()), new ItemStack(mortar), new ItemStack(ModRocks.DEEPSLATE.brickItem().get()),
+            new ItemStack(mortar), new ItemStack(ModRocks.DEEPSLATE.brickItem().get()), new ItemStack(mortar),
+            new ItemStack(ModRocks.DEEPSLATE.brickItem().get()), new ItemStack(mortar), new ItemStack(ModRocks.DEEPSLATE.brickItem().get())
         ));
         CraftingRecipe bricksRecipe = assertCraft(helper, "deepslate_bricks", bricksInput, Blocks.DEEPSLATE_BRICKS.asItem(), 4);
         NonNullList<ItemStack> bricksRemainders = bricksRecipe.getRemainingItems(bricksInput);
         require(bricksRemainders.stream().allMatch(ItemStack::isEmpty), "Brick or Mortar was retained instead of consumed");
-        require(bricksRecipe.getIngredients().stream().filter(ingredient -> ingredient.test(new ItemStack(ModItems.DEEPSLATE_BRICK.get()))).count() == 5,
+        require(bricksRecipe.getIngredients().stream().filter(ingredient -> ingredient.test(new ItemStack(ModRocks.DEEPSLATE.brickItem().get()))).count() == 5,
             "Deepslate Bricks recipe must consume five brick materials");
         require(bricksRecipe.getIngredients().stream().filter(ingredient -> ingredient.test(new ItemStack(mortar))).count() == 4,
             "Deepslate Bricks recipe must consume four Mortar");
@@ -167,7 +167,7 @@ public final class DeepslateRecipeGameTests {
         for (Object[] toolRecipe : new Object[][] {
             {"cracked_deepslate_bricks", Blocks.DEEPSLATE_BRICKS, hammer, Items.CRACKED_DEEPSLATE_BRICKS, "Hammer"},
             {"cracked_deepslate_tiles", Blocks.DEEPSLATE_TILES, hammer, Items.CRACKED_DEEPSLATE_TILES, "Hammer"},
-            {"polished_deepslate", Blocks.DEEPSLATE, chisel, Items.POLISHED_DEEPSLATE, "Chisel"},
+            {"smooth_deepslate", Blocks.DEEPSLATE, chisel, Items.POLISHED_DEEPSLATE, "Chisel"},
             {"chiseled_deepslate", Blocks.DEEPSLATE_BRICKS, chisel, Items.CHISELED_DEEPSLATE, "Chisel"}
         }) {
             CraftingInput input = CraftingInput.of(2, 1, List.of(new ItemStack((Block)toolRecipe[1]), new ItemStack((Item)toolRecipe[2])));
@@ -179,7 +179,7 @@ public final class DeepslateRecipeGameTests {
 
     @GameTest(template = "empty")
     public static void knappingAndItemSizes(GameTestHelper helper) {
-        ItemStack loose = new ItemStack(ModItems.LOOSE_DEEPSLATE.get());
+        ItemStack loose = new ItemStack(ModRocks.DEEPSLATE.looseItem().get());
         require(loose.is(TFCTags.Items.ROCK_KNAPPING), "Loose Deepslate is absent from tfc:rock_knapping");
         var metamorphic = net.minecraft.tags.TagKey.create(
             net.minecraft.core.registries.Registries.ITEM, ResourceLocation.fromNamespaceAndPath("tfc", "stones/loose/metamorphic")
@@ -196,8 +196,8 @@ public final class DeepslateRecipeGameTests {
         require(BuiltInRegistries.ITEM.getKey(result.getItem()).equals(ResourceLocation.fromNamespaceAndPath("tfc", "stone/axe_head/metamorphic")),
             "Metamorphic Knapping produced the wrong tool head");
 
-        assertSize(new ItemStack(ModItems.LOOSE_DEEPSLATE.get()), Size.SMALL, Weight.LIGHT);
-        assertSize(new ItemStack(ModItems.DEEPSLATE_BRICK.get()), Size.VERY_SMALL, Weight.VERY_LIGHT);
+        assertSize(new ItemStack(ModRocks.DEEPSLATE.looseItem().get()), Size.SMALL, Weight.LIGHT);
+        assertSize(new ItemStack(ModRocks.DEEPSLATE.brickItem().get()), Size.VERY_SMALL, Weight.VERY_LIGHT);
         require(Files.isRegularFile(modFile().findResource("assets", "tfc", "textures", "gui", "knapping", "rock", "loose", "deepslate.png")),
             "Loose Deepslate Knapping GUI texture is missing from TFC's resolved asset namespace");
 
@@ -295,7 +295,7 @@ public final class DeepslateRecipeGameTests {
         } catch (IOException exception) {
             throw new GameTestAssertException("Could not read " + name + ": " + exception.getMessage());
         }
-        require(!json.get("replace").getAsBoolean(), name + " must preserve TFC values");
+        require(json.get("replace") == null || !json.get("replace").getAsBoolean(), name + " must preserve TFC values");
         Set<String> values = json.getAsJsonArray("values").asList().stream().map(value -> value.getAsString()).collect(Collectors.toSet());
         require(values.equals(Set.of("tfcancientcity:rock/loose/deepslate")), name + " contains unexpected additions: " + values);
     }

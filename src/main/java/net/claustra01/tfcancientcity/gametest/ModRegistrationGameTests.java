@@ -1,8 +1,7 @@
 package net.claustra01.tfcancientcity.gametest;
 
 import net.claustra01.tfcancientcity.TfcAncientCity;
-import net.claustra01.tfcancientcity.registry.ModBlocks;
-import net.claustra01.tfcancientcity.registry.ModItems;
+import net.claustra01.tfcancientcity.registry.ModRocks;
 import net.claustra01.tfcancientcity.registry.ModStructureProcessors;
 import java.util.List;
 import net.dries007.tfc.common.TFCCreativeTabs;
@@ -22,13 +21,13 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class ModRegistrationGameTests {
     @GameTest(template = "empty")
-    public static void serverLoadsWithoutOverdims(GameTestHelper helper) {
+    public static void serverLoadsWithOverdims(GameTestHelper helper) {
         require(ModList.get().isLoaded(TfcAncientCity.MOD_ID), "TFC Ancient City was not loaded");
         require(ModList.get().isLoaded("tfc"), "TerraFirmaCraft was not loaded");
-        require(!ModList.get().isLoaded("tfcoverdims"), "TFC Overdims must not be required or loaded");
-        require(ModBlocks.LOOSE_DEEPSLATE.isBound(), "Loose Deepslate block was not registered");
-        require(ModItems.LOOSE_DEEPSLATE.isBound(), "Loose Deepslate item was not registered");
-        require(ModItems.DEEPSLATE_BRICK.isBound(), "Deepslate Brick was not registered");
+        require(ModList.get().isLoaded("tfcoverdims"), "TFC Overdims API dependency was not loaded");
+        require(ModRocks.DEEPSLATE.looseBlock().isBound(), "Loose Deepslate block was not registered");
+        require(ModRocks.DEEPSLATE.looseItem().isBound(), "Loose Deepslate item was not registered");
+        require(ModRocks.DEEPSLATE.brickItem().isBound(), "Deepslate Brick was not registered");
         require(ModStructureProcessors.TFC_BLOCK_REPLACEMENT.isBound(), "replacement processor was not registered");
         helper.succeed();
     }
@@ -39,7 +38,7 @@ public final class ModRegistrationGameTests {
             .orElseThrow()
             .getModInfo();
         String version = modInfo.getVersion().toString();
-        require(version.equals("1.0.0"), "Expected version 1.0.0, got " + version);
+        require(version.equals("0.2.0"), "Expected version 0.2.0, got " + version);
         var minecraftDependency = modInfo.getDependencies().stream()
             .filter(dependency -> dependency.getModId().equals("minecraft"))
             .findFirst()
@@ -58,8 +57,14 @@ public final class ModRegistrationGameTests {
         require(tfcDependency.getType() == IModInfo.DependencyType.REQUIRED, "TFC dependency was not required");
         require(tfcDependency.getOrdering() == IModInfo.Ordering.AFTER, "TFC dependency ordering was not AFTER");
         require(tfcDependency.getSide() == IModInfo.DependencySide.BOTH, "TFC dependency was not declared for both sides");
-        require(modInfo.getDependencies().stream().noneMatch(dependency -> dependency.getModId().equals("tfcoverdims")),
-            "TFC Overdims was declared as a dependency");
+        var overdimsDependency = modInfo.getDependencies().stream()
+            .filter(dependency -> dependency.getModId().equals("tfcoverdims"))
+            .findFirst()
+            .orElseThrow();
+        require(overdimsDependency.getType() == IModInfo.DependencyType.REQUIRED,
+            "TFC Overdims dependency was not required");
+        require(overdimsDependency.getOrdering() == IModInfo.Ordering.AFTER,
+            "TFC Overdims dependency ordering was not AFTER");
         require(BuiltInRegistries.BLOCK.containsKey(id("rock/loose/deepslate")), "Loose Deepslate block ID is missing");
         require(BuiltInRegistries.ITEM.containsKey(id("rock/loose/deepslate")), "Loose Deepslate item ID is missing");
         require(BuiltInRegistries.ITEM.containsKey(id("brick/deepslate")), "Deepslate Brick ID is missing");
@@ -76,11 +81,11 @@ public final class ModRegistrationGameTests {
         CreativeModeTab ingredients = TFCCreativeTabs.TFC_METALS_INGREDIENTS.tab().get();
         natural.buildContents(parameters);
         ingredients.buildContents(parameters);
-        require(contains(natural, ModItems.LOOSE_DEEPSLATE.get()), "Loose Deepslate is missing from the TFC natural blocks tab");
-        require(contains(ingredients, ModItems.DEEPSLATE_BRICK.get()), "Deepslate Brick is missing from the TFC metals and ingredients tab");
-        require(!contains(natural, ModItems.DEEPSLATE_BRICK.get()) && !contains(ingredients, ModItems.LOOSE_DEEPSLATE.get()),
+        require(contains(natural, ModRocks.DEEPSLATE.looseItem().get()), "Loose Deepslate is missing from the TFC natural blocks tab");
+        require(contains(ingredients, ModRocks.DEEPSLATE.brickItem().get()), "Deepslate Brick is missing from the TFC metals and ingredients tab");
+        require(!contains(natural, ModRocks.DEEPSLATE.brickItem().get()) && !contains(ingredients, ModRocks.DEEPSLATE.looseItem().get()),
             "Items were added to an unexpected TFC tab");
-        for (Item item : List.of(ModItems.LOOSE_DEEPSLATE.get(), ModItems.DEEPSLATE_BRICK.get())) {
+        for (Item item : List.of(ModRocks.DEEPSLATE.looseItem().get(), ModRocks.DEEPSLATE.brickItem().get())) {
             require(natural.getSearchTabDisplayItems().stream().anyMatch(stack -> stack.is(item))
                 || ingredients.getSearchTabDisplayItems().stream().anyMatch(stack -> stack.is(item)), "Item is not searchable: " + item);
         }

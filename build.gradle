@@ -27,6 +27,10 @@ sourceSets.main.resources {
 }
 
 repositories {
+    // Build ../tfcoverdims first. These jars are compile/runtime dependencies, not jarJar content.
+    flatDir {
+        dirs rootProject.file('../tfcoverdims/build/libs')
+    }
     maven {
         url = "https://maven.blamejared.com"
         content {
@@ -128,6 +132,8 @@ configurations {
 }
 
 dependencies {
+    compileOnly name: 'tfcoverdims', version: tfcoverdims_version, classifier: 'api'
+    localRuntime name: 'tfcoverdims', version: tfcoverdims_version
     implementation "curse.maven:terrafirmacraft-302973:9184471"
     implementation "vazkii.patchouli:Patchouli:1.21.1-92-NEOFORGE"
     jarJar "curse.maven:terrafirmacraft-302973:9184471"
@@ -167,6 +173,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
+            tfcoverdims_version    : tfcoverdims_version,
     ]
     inputs.properties replaceProperties
     expand replaceProperties
