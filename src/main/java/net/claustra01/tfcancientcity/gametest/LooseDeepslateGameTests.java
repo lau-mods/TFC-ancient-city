@@ -73,9 +73,12 @@ public final class LooseDeepslateGameTests {
         }
         require(stackingPlayer.getItemInHand(InteractionHand.MAIN_HAND).getCount() == 1, "stacking consumed the wrong number of items");
         helper.useBlock(stackingPos, stackingPlayer);
-        require(helper.getBlockState(stackingPos).getValue(LooseRockBlock.COUNT) == 4, "a fifth rock changed the block state");
-        require(helper.getBlockState(stackingPos.relative(Direction.NORTH)).isAir(), "a fifth rock was placed next to the full stack");
-        require(stackingPlayer.getItemInHand(InteractionHand.MAIN_HAND).getCount() == 1, "a fifth rock was consumed");
+        require(helper.getBlockState(stackingPos).getValue(LooseRockBlock.COUNT) == 4, "a fifth rock changed the full pile");
+        require(helper.getBlockState(stackingPos.relative(Direction.NORTH)).is(ModRocks.DEEPSLATE.looseBlock().get()),
+            "a fifth rock must use the shared API placement");
+        require(helper.getBlockState(stackingPos.relative(Direction.NORTH)).getValue(LooseRockBlock.COUNT) == 1,
+            "a fifth rock must start a new count-one pile");
+        require(stackingPlayer.getItemInHand(InteractionHand.MAIN_HAND).getCount() == 0, "a fifth rock must be consumed");
 
         for (int count = 1; count <= 4; count++) {
             BlockPos pos = new BlockPos(count, 1, 2);

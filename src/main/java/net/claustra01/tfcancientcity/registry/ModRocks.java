@@ -1,7 +1,6 @@
 package net.claustra01.tfcancientcity.registry;
 
-import net.claustra01.tfcancientcity.block.DeepslateLooseRockBlock;
-
+import net.claustra01.tfcoverdims.api.rock.LooseRockBlock;
 import net.claustra01.tfcoverdims.api.rock.TfcRockApi;
 import net.claustra01.tfcoverdims.api.rock.TfcRockNaming;
 import net.claustra01.tfcoverdims.api.rock.TfcRockSet;
@@ -11,10 +10,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.MapColor;
 
 public final class ModRocks {
-    public static final TfcRockSet<DeepslateLooseRockBlock> DEEPSLATE = TfcRockApi.register(
+    public static final TfcRockSet<LooseRockBlock> DEEPSLATE = TfcRockApi.register(
         ModRegistries.BLOCKS,
         ModRegistries.ITEMS,
-        TfcRockSpec.builder("deepslate", Rock.SLATE, DeepslateLooseRockBlock::new)
+        TfcRockSpec.builder("deepslate", Rock.SLATE)
             .naming(TfcRockNaming.TFC)
             .mapColor(MapColor.DEEPSLATE)
             .existingBlock(Rock.BlockType.RAW, Blocks.DEEPSLATE)

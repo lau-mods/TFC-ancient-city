@@ -38,7 +38,7 @@ public final class ModRegistrationGameTests {
             .orElseThrow()
             .getModInfo();
         String version = modInfo.getVersion().toString();
-        require(version.equals("0.2.0"), "Expected version 0.2.0, got " + version);
+        require(version.equals("0.2.1"), "Expected version 0.2.1, got " + version);
         var minecraftDependency = modInfo.getDependencies().stream()
             .filter(dependency -> dependency.getModId().equals("minecraft"))
             .findFirst()
