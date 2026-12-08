@@ -23,7 +23,7 @@ sourceSets.main.resources {
 
     // Exclude common development only resources from finalized outputs
     exclude("**/*.bbmodel") // BlockBench project files
-    exclude("src/generated/**/.cache") // datagen cache files
+    exclude(".cache/**") // datagen cache files
 }
 
 repositories {
@@ -135,9 +135,9 @@ dependencies {
     compileOnly name: 'tfcoverdims', version: tfcoverdims_version, classifier: 'api'
     localRuntime name: 'tfcoverdims', version: tfcoverdims_version
     implementation "curse.maven:terrafirmacraft-302973:9184471"
-    implementation "vazkii.patchouli:Patchouli:1.21.1-92-NEOFORGE"
-    jarJar "curse.maven:terrafirmacraft-302973:9184471"
-    jarJar "vazkii.patchouli:Patchouli:1.21.1-92-NEOFORGE"
+    // TFC declares Patchouli as a mandatory dependency, but this mod does not use its API.
+    // Keep it on the dev runtime classpath only; do not bundle it into the built jar.
+    localRuntime "vazkii.patchouli:Patchouli:1.21.1-92-NEOFORGE"
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
